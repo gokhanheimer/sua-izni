@@ -65,6 +65,7 @@
   .h.secili{background:#dbeafe;border-color:var(--ana);color:var(--koyu)}
   .h.dolu{color:#fff;border-color:transparent;cursor:not-allowed}
   .h span.diger{color:#fff;border-radius:4px;padding:0 2px}
+  .h.yasak{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
   .h.cakisma{outline:3px solid #dc2626;outline-offset:-1px}
   .h span{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ipucu{margin:10px 0 0;font-size:12px;color:var(--soluk)}
@@ -101,7 +102,7 @@
 <main>
   <section>
     <h2>Şua izni gir</h2>
-    <div class="bilgi">Sadece <b>izin başlangıç tarihini</b> seçmeniz yeterli. Bitiş tarihi 21 gün olarak kendiliğinden gelir.<br>BT/MR ve Röntgen ayrı birim: tarih yalnız kendi biriminizde doluysa seçilemez.</div>
+    <div class="bilgi">Sadece <b>izin başlangıç tarihini</b> seçmeniz yeterli. Bitiş tarihi 21 gün olarak kendiliğinden gelir.<br>BT/MR ve Röntgen ayrı birim: tarih yalnız kendi biriminizde doluysa seçilemez.<br><b>BT/MR: 10-21 Mayıs tarihlerine izin girilemez.</b></div>
     <label for="ad">Ad Soyad</label><select id="ad"><option value="">Yükleniyor...</option></select>
     <div class="ikili">
       <div><label for="basAc">Başlangıç</label><button type="button" class="alan" id="basAc">Tarih seçin</button><input type="hidden" id="bas"></div>
@@ -171,6 +172,7 @@ function kontrol(){
     if(kullanilan($('ad').value)){ mesaj('Bu personelin 2027 şua izni zaten girilmiş.','hata'); engel=true; }
     else if(s>'2027-12-31'){ mesaj('21 günlük izin 2027 içinde bitmeli. En geç 11.12.2027 başlayabilir.','hata'); engel=true; }
     else if(gunSayisi(b,s)!==SINIR){ mesaj('İzin tam '+SINIR+' gün olmalı.','hata'); engel=true; }
+    else if(kapali(b,s)){ mesaj('10-21 Mayıs tarihlerine izin girilemez. Seçtiğiniz 21 gün bu tarihlere denk geliyor.','hata'); engel=true; }
     else if(c.length){ mesaj('Biriminizde çakışma var: '+c.map(i=>i.ad+' ('+tr(i.bas)+' - '+tr(i.bit)+')').join(', '),'hata'); engel=true; }
   }
   $('kaydet').disabled=engel;
@@ -182,6 +184,9 @@ let kisiler=[], btmr=[];
 const grup=ad=>btmr.includes(ad)?'BT/MR':'Röntgen';
 // Seçili kişiyi engelleyen izinler: yalnız kendi birimi. İsim seçilmemişse hepsi.
 const engelleyen=(b,s)=>{ const ad=$('ad').value; return cakisanlar(b,s).filter(i=>!ad || grup(i.ad)===grup(ad)); };
+// BT/MR personeline kapalı tarihler (uçlar dahil); sunucuda da aynısı var.
+const KAPALI=['2027-05-10','2027-05-21'];
+const kapali=(b,s)=>$('ad').value && grup($('ad').value)==='BT/MR' && b<=KAPALI[1] && s>=KAPALI[0];
 const renk=ad=>RENK[Math.max(0,kisiler.indexOf(ad))%RENK.length];
 const gunSayisi=(b,s)=>Math.round((Date.parse(s)-Date.parse(b))/864e5)+1;
 const SINIR=21;
@@ -205,8 +210,10 @@ function izgara(t,secince,sinirli){
     h.type='button'; yeni('div','',d,h);
     if(c.length){ h.style.background=renk(c[0].ad); h.title=c.map(i=>i.ad).join(', '); c.forEach(i=>yeni('span','',i.ad.split(' ')[0],h)); }
     diger.forEach(i=>{ yeni('span','diger',i.ad.split(' ')[0],h).style.background=renk(i.ad); });
-    if(sinirli && (c.length || bitisHesapla(g)>'2027-12-31')) h.disabled=true;
-    h.onclick=()=>{ if(c.length) mesaj(tr(g)+' dolu: '+h.title,'hata'); else secince(g); };
+    const yasak=kapali(g,g);
+    if(yasak && !c.length){ h.classList.add('yasak'); h.title='10-21 Mayıs tarihlerine izin girilemez'; yeni('span','','Kapalı',h); }
+    if(sinirli && (c.length || yasak || bitisHesapla(g)>'2027-12-31')) h.disabled=true;
+    h.onclick=()=>{ if(c.length) mesaj(tr(g)+' dolu: '+h.title,'hata'); else if(yasak) mesaj(h.title+'.','hata'); else secince(g); };
   }
 }
 
