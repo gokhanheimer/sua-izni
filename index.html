@@ -38,6 +38,15 @@
   #mesaj{margin-top:12px;padding:11px 12px;border-radius:10px;font-size:14px;display:none}
   #mesaj.hata{display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
   #mesaj.iyi{display:block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+  .bilgi{background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid var(--ana);border-radius:10px;padding:11px 12px;font-size:14px;line-height:1.45;color:var(--koyu)}
+  #pencere{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:20px}
+  #pencere.acik{display:flex}
+  .kart{background:#fff;border-radius:18px;padding:26px 22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .isaret{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:#fff;background:#16a34a}
+  #pencere.hata .isaret{background:#dc2626}
+  .kart h3{margin:0 0 8px;font-size:21px}
+  .kart p{margin:0 0 18px;font-size:15px;line-height:1.5;color:#334155;white-space:pre-line}
+  #tamam{width:100%;height:48px;background:var(--ana);color:#fff;font-weight:700}
   .ay{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
   .ay h2{margin:0;font-size:19px}
   .ay button{background:#f1f5f9;width:40px;height:40px;font-size:20px}
@@ -82,6 +91,7 @@
 <main>
   <section>
     <h2>Şua izni gir</h2>
+    <div class="bilgi">Sadece <b>izin başlangıç tarihini</b> seçmeniz yeterli. Bitiş tarihi 21 gün olarak kendiliğinden gelir.</div>
     <label for="ad">Ad Soyad</label><select id="ad"><option value="">Yükleniyor...</option></select>
     <div class="ikili">
       <div><label for="bas">Başlangıç</label><input type="date" id="bas" min="2027-01-01" max="2027-12-31"></div>
@@ -99,6 +109,10 @@
   <section class="genis"><h2>Yıl görünümü</h2><div class="yil" id="yil"></div></section>
   <section class="genis"><h2>Girilen izinler</h2><div id="liste"></div></section>
 </main>
+<div id="pencere" role="dialog" aria-modal="true" aria-labelledby="pBaslik"><div class="kart">
+  <div class="isaret" id="pIsaret"></div><h3 id="pBaslik"></h3><p id="pMetin"></p>
+  <button id="tamam">Tamam</button>
+</div></div>
 <script>
 // Google hesabı/çerezi gönderilmez; sayfa hesapsız ziyaretçi gibi bağlanır.
 (()=>{
@@ -123,6 +137,14 @@ const tr=s=>s.split('-').reverse().join('.');
 const cakisanlar=(b,s)=>izinler.filter(i=>b<=i.bit && s>=i.bas);
 
 function mesaj(metin,tur){ const m=$('mesaj'); m.textContent=metin; m.className=tur||''; }
+
+function pencere(iyi,baslik,metin){
+  $('pencere').className='acik'+(iyi?'':' hata');
+  $('pIsaret').textContent=iyi?'✓':'!';
+  $('pBaslik').textContent=baslik; $('pMetin').textContent=metin;
+  $('tamam').focus();
+}
+$('tamam').onclick=()=>{ $('pencere').className=''; };
 
 function kontrol(){
   const b=$('bas').value, s=$('bit').value;
@@ -202,11 +224,12 @@ function doldur(v){
 
 function kaydet(){
   const ad=$('ad').value, b=$('bas').value, s=$('bit').value;
-  const bitti=r=>{ izinler=r.izinler; $('bas').value=r.tamam?'':b; $('bit').value=r.tamam?'':s; kontrol(); mesaj(r.mesaj,r.tamam?'iyi':'hata'); };
+  const bitti=r=>{ izinler=r.izinler; $('bas').value=r.tamam?'':b; $('bit').value=r.tamam?'':s; kontrol(); mesaj(r.mesaj,r.tamam?'iyi':'hata');
+    pencere(r.tamam, r.tamam?'İzniniz kaydedildi':'Kaydedilmedi', r.tamam?ad+'\n'+tr(b)+' - '+tr(s):r.mesaj); };
   $('kaydet').disabled=true;
   if(sunucu){
     google.script.run.withSuccessHandler(bitti)
-      .withFailureHandler(()=>{ kontrol(); mesaj('Kaydedilemedi, tekrar deneyin.','hata'); })
+      .withFailureHandler(()=>{ kontrol(); mesaj('Kaydedilemedi, tekrar deneyin.','hata'); pencere(false,'Kaydedilmedi','Bağlantı sorunu oldu. Listeyi kontrol edip tekrar deneyin.'); })
       .izinKaydet(ad,b,s);
   }else{
     izinler.push({ad:ad,bas:b,bit:s});
