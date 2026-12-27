@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Şua İzni Paneli</title>
+<style>
+  :root{--ana:#0e5a8a;--koyu:#082f4d;--cizgi:#e2e8f0;--soluk:#64748b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#eef2f7;color:#0f172a}
+  #demo{display:none;background:#fff3cd;text-align:center;font-size:12px;padding:5px}
+  header{background:linear-gradient(120deg,var(--koyu),var(--ana) 60%,#1697a6);color:#fff;padding:22px 16px 62px}
+  .ic{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  header svg{width:46px;height:46px;flex:none;background:rgba(255,255,255,.14);border-radius:14px;padding:9px}
+  header small{display:block;font-size:12px;letter-spacing:.14em;opacity:.75}
+  header h1{margin:2px 0 0;font-size:24px}
+  .ozet{max-width:1040px;margin:-42px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .kutu{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(15,23,42,.10)}
+  .kutu b{display:block;font-size:22px;color:var(--ana);line-height:1.2}
+  .kutu span{font-size:12px;color:var(--soluk)}
+  main{max-width:1040px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:340px 1fr;align-items:start}
+  main>*{min-width:0}
+  section{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .genis{grid-column:1/-1}
+  h2{margin:0 0 12px;font-size:16px}
+  label{display:block;font-size:12px;font-weight:600;margin:12px 0 5px;color:var(--soluk)}
+  select,input{width:100%;height:46px;padding:0 12px;border:1px solid var(--cizgi);border-radius:10px;font-size:16px;background:#f8fafc;color:inherit;font-family:inherit}
+  select:focus,input:focus,button:focus-visible{outline:2px solid var(--ana);outline-offset:1px}
+  .ikili{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .ikili>div{min-width:0}
+  .ikili input{-webkit-appearance:none;appearance:none;display:block;min-width:0;padding:0 6px;font-size:15px;line-height:44px}
+  .ikili input::-webkit-date-and-time-value{text-align:left;margin:0}
+  #sure{margin-top:10px;font-size:13px;color:var(--ana);font-weight:600;min-height:17px}
+  button{border:0;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit;color:inherit}
+  #kaydet{width:100%;margin-top:8px;height:48px;background:linear-gradient(120deg,var(--ana),#1697a6);color:#fff;font-weight:700}
+  #kaydet:disabled{background:#cbd5e1;cursor:not-allowed}
+  #mesaj{margin-top:12px;padding:11px 12px;border-radius:10px;font-size:14px;display:none}
+  #mesaj.hata{display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+  #mesaj.iyi{display:block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+  .ay{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .ay h2{margin:0;font-size:19px}
+  .ay button{background:#f1f5f9;width:40px;height:40px;font-size:20px}
+  .takvim{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .g{text-align:center;font-size:11px;font-weight:700;color:var(--soluk);padding:2px 0}
+  .h{min-height:62px;border:1px solid var(--cizgi);border-radius:10px;padding:5px;font-size:13px;font-weight:600;background:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .h:hover{border-color:var(--ana)}
+  .h.sonu{background:#f1f5f9;color:var(--soluk)}
+  .h.secili{background:#dbeafe;border-color:var(--ana);color:var(--koyu)}
+  .h.dolu{color:#fff;border-color:transparent;cursor:not-allowed}
+  .h.cakisma{outline:3px solid #dc2626;outline-offset:-1px}
+  .h span{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ipucu{margin:10px 0 0;font-size:12px;color:var(--soluk)}
+  .yil{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .mini{background:#f8fafc;border:1px solid var(--cizgi);padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start}
+  .mini.aktif{border-color:var(--ana);background:#eff6ff}
+  .mini b{display:block;font-size:13px;margin-bottom:6px}
+  .mini div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  .mini i{aspect-ratio:1;border-radius:3px;background:#e2e8f0}
+  .mini i.yok{background:none}
+  .satir{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:14px}
+  .satir:last-child{border:0}
+  .rozet{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+  .satir .kim{flex:1;font-weight:600}
+  .satir small{display:block;font-weight:400;color:var(--soluk)}
+  .gun{background:#f1f5f9;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .bos{color:var(--soluk);font-size:14px}
+  @media(max-width:760px){main{grid-template-columns:1fr}.kutu{padding:10px}.kutu b{font-size:18px}header h1{font-size:20px}.h{min-height:50px;padding:3px}.h span{font-size:9px}}
+</style>
+</head>
+<body>
+<div id="demo">Deneme modu: kayıtlar yalnızca bu cihazda durur.</div>
+<header><div class="ic">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8.5 15.5l2.5 2 4.5-4.5"/></svg>
+  <div><small>RADYOLOJİ</small><h1>2027 Şua İzni Paneli</h1></div>
+</div></header>
+<div class="ozet">
+  <div class="kutu"><b id="oKisi">0</b><span>izin giren personel</span></div>
+  <div class="kutu"><b id="oGun">0</b><span>dolu gün</span></div>
+  <div class="kutu"><b id="oBos">365</b><span>boş gün</span></div>
+</div>
+<main>
+  <section>
+    <h2>Şua izni gir</h2>
+    <label for="ad">Ad Soyad</label><select id="ad"><option value="">Yükleniyor...</option></select>
+    <div class="ikili">
+      <div><label for="bas">Başlangıç</label><input type="date" id="bas" min="2027-01-01" max="2027-12-31"></div>
+      <div><label for="bit">Bitiş (son gün)</label><input type="date" id="bit" readonly tabindex="-1"></div>
+    </div>
+    <div id="sure"></div>
+    <button id="kaydet" disabled>İzni kaydet</button>
+    <div id="mesaj" role="alert"></div>
+  </section>
+  <section>
+    <div class="ay"><button id="geri" aria-label="Önceki ay">‹</button><h2 id="baslik"></h2><button id="ileri" aria-label="Sonraki ay">›</button></div>
+    <div class="takvim" id="takvim"></div>
+    <p class="ipucu">Takvimde ilk izin gününe dokunun, 21 gün kendiliğinden seçilir. Hafta sonu ve resmi tatiller de sayılır.</p>
+  </section>
+  <section class="genis"><h2>Yıl görünümü</h2><div class="yil" id="yil"></div></section>
+  <section class="genis"><h2>Girilen izinler</h2><div id="liste"></div></section>
+</main>
+<script>
+// Google hesabı/çerezi gönderilmez; sayfa hesapsız ziyaretçi gibi bağlanır.
+(()=>{
+  const API='https://script.google.com/macros/s/AKfycbwRIRasvI9TjV9yNijTc5DD7oMCFB1URUL2toBgw2PHAFXyD4wsqVZGet0HYesuEyD6/exec';
+  const iste=(url,secenek)=>fetch(url,Object.assign({credentials:'omit',cache:'no-store'},secenek)).then(r=>r.json());
+  const zincir=(tamam,hata)=>({
+    withSuccessHandler:f=>zincir(f,hata),
+    withFailureHandler:f=>zincir(tamam,f),
+    getVeri:()=>{ iste(API+'?api=1').then(tamam,hata||(()=>{})); },
+    izinKaydet:(ad,bas,bit)=>{ iste(API,{method:'POST',body:JSON.stringify({ad,bas,bit})}).then(tamam,hata||(()=>{})); }
+  });
+  window.google={script:{run:zincir()}};
+})();
+</script>
+<script>
+const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const sunucu = typeof google!=='undefined' && google.script;
+let izinler=[], ay=new Date(2027,0,1);
+const $=id=>document.getElementById(id);
+const iso=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const tr=s=>s.split('-').reverse().join('.');
+const cakisanlar=(b,s)=>izinler.filter(i=>b<=i.bit && s>=i.bas);
+
+function mesaj(metin,tur){ const m=$('mesaj'); m.textContent=metin; m.className=tur||''; }
+
+function kontrol(){
+  const b=$('bas').value, s=$('bit').value;
+  let engel=!($('ad').value && b && s);
+  mesaj('');
+  if(b && !b.startsWith('2027-')){ mesaj('Yalnızca 2027 yılı tarihleri girilebilir.','hata'); engel=true; }
+  else if(b && s){
+    const c=cakisanlar(b,s);
+    if(kullanilan($('ad').value)){ mesaj('Bu personelin 2027 şua izni zaten girilmiş.','hata'); engel=true; }
+    else if(s>'2027-12-31'){ mesaj('21 günlük izin 2027 içinde bitmeli. En geç 11.12.2027 başlayabilir.','hata'); engel=true; }
+    else if(gunSayisi(b,s)!==SINIR){ mesaj('İzin tam '+SINIR+' gün olmalı.','hata'); engel=true; }
+    else if(c.length){ mesaj('Çakışma var, bu tarihler girilemez: '+c.map(i=>i.ad+' ('+tr(i.bas)+' - '+tr(i.bit)+')').join(', '),'hata'); engel=true; }
+  }
+  $('kaydet').disabled=engel;
+  ciz();
+}
+
+const RENK=['#0e7490','#7c3aed','#c2410c','#15803d','#be185d','#1d4ed8','#a16207','#b91c1c','#4f46e5','#0f766e','#9333ea','#475569'];
+let kisiler=[];
+const renk=ad=>RENK[Math.max(0,kisiler.indexOf(ad))%RENK.length];
+const gunSayisi=(b,s)=>Math.round((Date.parse(s)-Date.parse(b))/864e5)+1;
+const SINIR=21;
+const kullanilan=ad=>izinler.filter(i=>i.ad===ad).reduce((t,i)=>t+gunSayisi(i.bas,i.bit),0);
+const yeni=(etiket,sinif,metin,ust)=>{const e=document.createElement(etiket);e.className=sinif;if(metin!==undefined)e.textContent=metin;if(ust)ust.appendChild(e);return e;};
+
+const bitisHesapla=b=>new Date(Date.parse(b)+(SINIR-1)*864e5).toISOString().slice(0,10);
+function gunSec(g){ $('bas').value=g; $('bit').value=bitisHesapla(g); kontrol(); }
+
+function ciz(){
+  const y=ay.getFullYear(), m=ay.getMonth(), t=$('takvim');
+  $('baslik').textContent=AYLAR[m]+' '+y;
+  t.textContent='';
+  ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].forEach(g=>yeni('div','g',g,t));
+  for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--) yeni('div','',undefined,t);
+  const b=$('bas').value, s=$('bit').value||b;
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+    const g=iso(y,m,d), c=cakisanlar(g,g), secili=b && g>=b && g<=s;
+    const haftaSonu=[0,6].includes(new Date(y,m,d).getDay());
+    const h=yeni('button','h'+(haftaSonu?' sonu':'')+(c.length?' dolu':'')+(secili?(c.length?' cakisma':' secili'):''),undefined,t);
+    h.type='button'; yeni('div','',d,h);
+    if(c.length){ h.style.background=renk(c[0].ad); h.title=c.map(i=>i.ad).join(', '); c.forEach(i=>yeni('span','',i.ad.split(' ')[0],h)); }
+    h.onclick=()=>{ if(c.length) mesaj(tr(g)+' dolu: '+h.title,'hata'); else gunSec(g); };
+  }
+  const yil=$('yil'); yil.textContent='';
+  let dolu=0;
+  AYLAR.forEach((adi,i)=>{
+    const k=yeni('button','mini'+(i===m?' aktif':''),undefined,yil); k.type='button';
+    yeni('b','',adi,k); const iz=yeni('div','',undefined,k);
+    for(let j=(new Date(y,i,1).getDay()+6)%7;j>0;j--) yeni('i','yok',undefined,iz);
+    for(let d=1;d<=new Date(y,i+1,0).getDate();d++){
+      const c=cakisanlar(iso(y,i,d),iso(y,i,d)), n=yeni('i','',undefined,iz);
+      if(c.length){ dolu++; n.style.background=renk(c[0].ad); n.title=d+' '+adi+': '+c[0].ad; }
+    }
+    k.onclick=()=>{ay.setMonth(i);ciz();};
+  });
+  $('oKisi').textContent=new Set(izinler.map(i=>i.ad)).size;
+  $('oGun').textContent=dolu;
+  $('oBos').textContent=365-dolu;
+  $('sure').textContent=b && $('bit').value>=b ? gunSayisi(b,$('bit').value)+' gün seçildi' : '';
+  const l=$('liste'); l.textContent='';
+  if(!izinler.length) yeni('div','bos','Henüz izin girilmedi.',l);
+  [...izinler].sort((a,b)=>a.bas.localeCompare(b.bas)).forEach(i=>{
+    const r=yeni('div','satir',undefined,l);
+    const z=yeni('div','rozet',i.ad.split(' ').map(p=>p[0]).filter((_,n,x)=>n===0||n===x.length-1).join(''),r);
+    z.style.background=renk(i.ad);
+    const k=yeni('div','kim',i.ad,r); yeni('small','',tr(i.bas)+' - '+tr(i.bit),k);
+    yeni('div','gun',gunSayisi(i.bas,i.bit)+' gün',r);
+  });
+}
+
+function doldur(v){
+  izinler=v.izinler; kisiler=v.personel;
+  const s=$('ad'); s.textContent='';
+  [''].concat(v.personel).forEach(p=>s.add(new Option(p||'Seçiniz',p)));
+  ciz();
+}
+
+function kaydet(){
+  const ad=$('ad').value, b=$('bas').value, s=$('bit').value;
+  const bitti=r=>{ izinler=r.izinler; $('bas').value=r.tamam?'':b; $('bit').value=r.tamam?'':s; kontrol(); mesaj(r.mesaj,r.tamam?'iyi':'hata'); };
+  $('kaydet').disabled=true;
+  if(sunucu){
+    google.script.run.withSuccessHandler(bitti)
+      .withFailureHandler(()=>{ kontrol(); mesaj('Kaydedilemedi, tekrar deneyin.','hata'); })
+      .izinKaydet(ad,b,s);
+  }else{
+    izinler.push({ad:ad,bas:b,bit:s});
+    localStorage.setItem('sua2027',JSON.stringify(izinler));
+    bitti({tamam:true,mesaj:'İzin kaydedildi.',izinler:izinler});
+  }
+}
+
+['ad','bas','bit'].forEach(id=>$(id).addEventListener('change',()=>{
+  if(id==='bas' && $('bas').value.startsWith('2027-')){
+    ay=new Date($('bas').value+'T00:00'); ay.setDate(1);
+  }
+  if(id==='bas') $('bit').value=$('bas').value?bitisHesapla($('bas').value):'';
+  kontrol();
+}));
+$('kaydet').onclick=kaydet;
+$('geri').onclick=()=>{ay.setMonth(Math.max(0,ay.getMonth()-1));ciz();};
+$('ileri').onclick=()=>{ay.setMonth(Math.min(11,ay.getMonth()+1));ciz();};
+
+if(sunucu){
+  google.script.run.withSuccessHandler(doldur).withFailureHandler(()=>mesaj('Liste yüklenemedi, sayfayı yenileyin.','hata')).getVeri();
+  // Başkalarının girdiği izinler sayfa açıkken de görünsün.
+  setInterval(()=>google.script.run.withSuccessHandler(v=>{ izinler=v.izinler; ciz(); }).getVeri(),30000);
+}
+</script>
+</body>
+</html>
