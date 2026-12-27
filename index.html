@@ -74,6 +74,7 @@
   .mini div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
   .mini i{aspect-ratio:1;border-radius:3px;background:#e2e8f0}
   .mini i.yok{background:none}
+  .mini i.isim{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:8px;font-weight:700;color:#fff;line-height:1;overflow:hidden}
   .satir{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:14px}
   .satir:last-child{border:0}
   .rozet{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
@@ -180,6 +181,7 @@ const renk=ad=>RENK[Math.max(0,kisiler.indexOf(ad))%RENK.length];
 const gunSayisi=(b,s)=>Math.round((Date.parse(s)-Date.parse(b))/864e5)+1;
 const SINIR=21;
 const kullanilan=ad=>izinler.filter(i=>i.ad===ad).reduce((t,i)=>t+gunSayisi(i.bas,i.bit),0);
+const basHarf=ad=>ad.split(' ').map(p=>p[0]).filter((_,n,x)=>n===0||n===x.length-1).join('');
 const yeni=(etiket,sinif,metin,ust)=>{const e=document.createElement(etiket);e.className=sinif;if(metin!==undefined)e.textContent=metin;if(ust)ust.appendChild(e);return e;};
 
 const bitisHesapla=b=>new Date(Date.parse(b)+(SINIR-1)*864e5).toISOString().slice(0,10);
@@ -224,7 +226,7 @@ function ciz(){
     for(let j=(new Date(y,i,1).getDay()+6)%7;j>0;j--) yeni('i','yok',undefined,iz);
     for(let d=1;d<=new Date(y,i+1,0).getDate();d++){
       const c=cakisanlar(iso(y,i,d),iso(y,i,d)), n=yeni('i','',undefined,iz);
-      if(c.length){ dolu++; n.style.background=renk(c[0].ad); n.title=d+' '+adi+': '+c[0].ad; }
+      if(c.length){ dolu++; n.className='isim'; n.textContent=basHarf(c[0].ad); n.style.background=renk(c[0].ad); n.title=d+' '+adi+': '+c[0].ad; }
     }
     k.onclick=()=>{ay.setMonth(i);ciz();};
   });
@@ -236,7 +238,7 @@ function ciz(){
   if(!izinler.length) yeni('div','bos','Henüz izin girilmedi.',l);
   [...izinler].sort((a,b)=>a.bas.localeCompare(b.bas)).forEach(i=>{
     const r=yeni('div','satir',undefined,l);
-    const z=yeni('div','rozet',i.ad.split(' ').map(p=>p[0]).filter((_,n,x)=>n===0||n===x.length-1).join(''),r);
+    const z=yeni('div','rozet',basHarf(i.ad),r);
     z.style.background=renk(i.ad);
     const k=yeni('div','kim',i.ad,r); yeni('small','',tr(i.bas)+' - '+tr(i.bit),k);
     yeni('div','gun',gunSayisi(i.bas,i.bit)+' gün',r);
