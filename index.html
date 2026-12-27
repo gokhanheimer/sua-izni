@@ -64,6 +64,7 @@
   .h.sonu{background:#f1f5f9;color:var(--soluk)}
   .h.secili{background:#dbeafe;border-color:var(--ana);color:var(--koyu)}
   .h.dolu{color:#fff;border-color:transparent;cursor:not-allowed}
+  .h span.diger{color:#fff;border-radius:4px;padding:0 2px}
   .h.cakisma{outline:3px solid #dc2626;outline-offset:-1px}
   .h span{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ipucu{margin:10px 0 0;font-size:12px;color:var(--soluk)}
@@ -75,6 +76,7 @@
   .mini i{aspect-ratio:1;border-radius:3px;background:#e2e8f0}
   .mini i.yok{background:none}
   .mini i.isim{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:8px;font-weight:700;color:#fff;line-height:1;overflow:hidden}
+  .mini i.iki{font-size:7px;white-space:pre;text-align:center}
   .satir{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:14px}
   .satir:last-child{border:0}
   .rozet{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
@@ -93,13 +95,13 @@
 </div></header>
 <div class="ozet">
   <div class="kutu"><b id="oKisi">0</b><span>izin giren personel</span></div>
-  <div class="kutu"><b id="oGun">0</b><span>dolu gün</span></div>
-  <div class="kutu"><b id="oBos">365</b><span>boş gün</span></div>
+  <div class="kutu"><b id="oBt">0</b><span>BT/MR dolu gün</span></div>
+  <div class="kutu"><b id="oRo">0</b><span>röntgen dolu gün</span></div>
 </div>
 <main>
   <section>
     <h2>Şua izni gir</h2>
-    <div class="bilgi">Sadece <b>izin başlangıç tarihini</b> seçmeniz yeterli. Bitiş tarihi 21 gün olarak kendiliğinden gelir.</div>
+    <div class="bilgi">Sadece <b>izin başlangıç tarihini</b> seçmeniz yeterli. Bitiş tarihi 21 gün olarak kendiliğinden gelir.<br>BT/MR ve Röntgen ayrı birim: tarih yalnız kendi biriminizde doluysa seçilemez.</div>
     <label for="ad">Ad Soyad</label><select id="ad"><option value="">Yükleniyor...</option></select>
     <div class="ikili">
       <div><label for="basAc">Başlangıç</label><button type="button" class="alan" id="basAc">Tarih seçin</button><input type="hidden" id="bas"></div>
@@ -165,18 +167,21 @@ function kontrol(){
   mesaj('');
   if(b && !b.startsWith('2027-')){ mesaj('Yalnızca 2027 yılı tarihleri girilebilir.','hata'); engel=true; }
   else if(b && s){
-    const c=cakisanlar(b,s);
+    const c=$('ad').value?engelleyen(b,s):[];
     if(kullanilan($('ad').value)){ mesaj('Bu personelin 2027 şua izni zaten girilmiş.','hata'); engel=true; }
     else if(s>'2027-12-31'){ mesaj('21 günlük izin 2027 içinde bitmeli. En geç 11.12.2027 başlayabilir.','hata'); engel=true; }
     else if(gunSayisi(b,s)!==SINIR){ mesaj('İzin tam '+SINIR+' gün olmalı.','hata'); engel=true; }
-    else if(c.length){ mesaj('Çakışma var, bu tarihler girilemez: '+c.map(i=>i.ad+' ('+tr(i.bas)+' - '+tr(i.bit)+')').join(', '),'hata'); engel=true; }
+    else if(c.length){ mesaj('Biriminizde çakışma var: '+c.map(i=>i.ad+' ('+tr(i.bas)+' - '+tr(i.bit)+')').join(', '),'hata'); engel=true; }
   }
   $('kaydet').disabled=engel;
   ciz();
 }
 
 const RENK=['#0e7490','#7c3aed','#c2410c','#15803d','#be185d','#1d4ed8','#a16207','#b91c1c','#4f46e5','#0f766e','#9333ea','#475569'];
-let kisiler=[];
+let kisiler=[], btmr=[];
+const grup=ad=>btmr.includes(ad)?'BT/MR':'Röntgen';
+// Seçili kişiyi engelleyen izinler: yalnız kendi birimi. İsim seçilmemişse hepsi.
+const engelleyen=(b,s)=>{ const ad=$('ad').value; return cakisanlar(b,s).filter(i=>!ad || grup(i.ad)===grup(ad)); };
 const renk=ad=>RENK[Math.max(0,kisiler.indexOf(ad))%RENK.length];
 const gunSayisi=(b,s)=>Math.round((Date.parse(s)-Date.parse(b))/864e5)+1;
 const SINIR=21;
@@ -194,11 +199,12 @@ function izgara(t,secince,sinirli){
   for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--) yeni('div','',undefined,t);
   const b=$('bas').value, s=$('bit').value||b;
   for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
-    const g=iso(y,m,d), c=cakisanlar(g,g), secili=b && g>=b && g<=s;
+    const g=iso(y,m,d), c=engelleyen(g,g), diger=cakisanlar(g,g).filter(i=>!c.includes(i)), secili=b && g>=b && g<=s;
     const haftaSonu=[0,6].includes(new Date(y,m,d).getDay());
     const h=yeni('button','h'+(haftaSonu?' sonu':'')+(c.length?' dolu':'')+(secili?(c.length?' cakisma':' secili'):''),undefined,t);
     h.type='button'; yeni('div','',d,h);
     if(c.length){ h.style.background=renk(c[0].ad); h.title=c.map(i=>i.ad).join(', '); c.forEach(i=>yeni('span','',i.ad.split(' ')[0],h)); }
+    diger.forEach(i=>{ yeni('span','diger',i.ad.split(' ')[0],h).style.background=renk(i.ad); });
     if(sinirli && (c.length || bitisHesapla(g)>'2027-12-31')) h.disabled=true;
     h.onclick=()=>{ if(c.length) mesaj(tr(g)+' dolu: '+h.title,'hata'); else secince(g); };
   }
@@ -219,20 +225,26 @@ function ciz(){
   $('bitGoster').textContent=bitis?tr(bitis):'Otomatik'; $('bitGoster').className='alan'+(bitis?' dolgu':'');
   if($('secici').className) secCiz();
   const yil=$('yil'); yil.textContent='';
-  let dolu=0;
+  const dolu={'BT/MR':new Set(),'Röntgen':new Set()};
   AYLAR.forEach((adi,i)=>{
     const k=yeni('button','mini'+(i===m?' aktif':''),undefined,yil); k.type='button';
     yeni('b','',adi,k); const iz=yeni('div','',undefined,k);
     for(let j=(new Date(y,i,1).getDay()+6)%7;j>0;j--) yeni('i','yok',undefined,iz);
     for(let d=1;d<=new Date(y,i+1,0).getDate();d++){
       const c=cakisanlar(iso(y,i,d),iso(y,i,d)), n=yeni('i','',undefined,iz);
-      if(c.length){ dolu++; n.className='isim'; n.textContent=basHarf(c[0].ad); n.style.background=renk(c[0].ad); n.title=d+' '+adi+': '+c[0].ad; }
+      if(c.length){
+        c.forEach(x=>dolu[grup(x.ad)].add(iso(y,i,d)));
+        n.className='isim'+(c.length>1?' iki':'');
+        n.textContent=c.slice(0,2).map(x=>basHarf(x.ad)).join('\n');
+        n.style.background=c.length>1?'linear-gradient('+renk(c[0].ad)+' 50%,'+renk(c[1].ad)+' 50%)':renk(c[0].ad);
+        n.title=d+' '+adi+': '+c.map(x=>x.ad).join(', ');
+      }
     }
     k.onclick=()=>{ay.setMonth(i);ciz();};
   });
   $('oKisi').textContent=new Set(izinler.map(i=>i.ad)).size;
-  $('oGun').textContent=dolu;
-  $('oBos').textContent=365-dolu;
+  $('oBt').textContent=dolu['BT/MR'].size;
+  $('oRo').textContent=dolu['Röntgen'].size;
   $('sure').textContent=b && $('bit').value>=b ? gunSayisi(b,$('bit').value)+' gün seçildi' : '';
   const l=$('liste'); l.textContent='';
   if(!izinler.length) yeni('div','bos','Henüz izin girilmedi.',l);
@@ -240,15 +252,20 @@ function ciz(){
     const r=yeni('div','satir',undefined,l);
     const z=yeni('div','rozet',basHarf(i.ad),r);
     z.style.background=renk(i.ad);
-    const k=yeni('div','kim',i.ad,r); yeni('small','',tr(i.bas)+' - '+tr(i.bit),k);
+    const k=yeni('div','kim',i.ad,r); yeni('small','',grup(i.ad)+' · '+tr(i.bas)+' - '+tr(i.bit),k);
     yeni('div','gun',gunSayisi(i.bas,i.bit)+' gün',r);
   });
 }
 
 function doldur(v){
-  izinler=v.izinler; kisiler=v.personel;
+  izinler=v.izinler; kisiler=v.personel; btmr=v.btmr||[];
   const s=$('ad'); s.textContent='';
-  [''].concat(v.personel).forEach(p=>s.add(new Option(p||'Seçiniz',p)));
+  s.add(new Option('Seçiniz',''));
+  ['BT/MR','Röntgen'].forEach(birim=>{
+    const o=document.createElement('optgroup'); o.label=birim;
+    v.personel.filter(p=>grup(p)===birim).forEach(p=>o.appendChild(new Option(p,p)));
+    s.appendChild(o);
+  });
   ciz();
 }
 
@@ -270,7 +287,7 @@ function kaydet(){
 
 $('ad').addEventListener('change',kontrol);
 const ayDegis=n=>{ ay.setMonth(Math.min(11,Math.max(0,ay.getMonth()+n))); ciz(); };
-$('basAc').onclick=()=>{ $('secici').className='acik'; secCiz(); };
+$('basAc').onclick=()=>{ if(!$('ad').value) return mesaj('Önce adınızı seçin.','hata'); $('secici').className='acik'; secCiz(); };
 $('vazgec').onclick=secKapat;
 $('secici').onclick=e=>{ if(e.target===$('secici')) secKapat(); };
 $('sGeri').onclick=()=>ayDegis(-1);
